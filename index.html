@@ -56,6 +56,10 @@ button{font-family:inherit;color:inherit;font-size:inherit;-webkit-user-select:n
 .btn.ghost{background:rgba(29,26,22,.72);color:var(--paper);border-color:rgba(255,250,240,.55);box-shadow:none;font-size:16px;min-height:48px}
 .row{display:flex;gap:10px;width:100%}
 .row>.btn{flex:1;min-width:0}
+.tGo{display:flex;align-items:center;gap:10px;width:100%}
+.tGo .btn{flex:1;min-width:0;width:auto}
+.qBtn{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);background:#fffaf0;color:var(--ink);font-weight:900;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#vTitle #tmStartAd{margin-top:20px!important}
 
 #corner{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:40;display:flex;gap:8px}
 #corner button{height:40px;min-width:44px;padding:0 10px;border-radius:12px;border:2px solid rgba(255,250,240,.5);background:rgba(29,26,22,.7);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -186,6 +190,15 @@ html[lang=ja] .logo .main b{font-family:var(--disp);font-weight:400}
   .res .row .btn{min-height:44px;font-size:15px}
   .dk{min-height:52px}
 }
+@media (max-height:720px) and (orientation:portrait){
+  #vTitle{gap:6px}
+  .logo .main{margin-top:4px;font-size:min(11vw,6.4vh,60px)}
+  .mc .face{display:none}.bubble::before{display:none}
+  .bubble{font-size:12px;padding:5px 9px;line-height:1.4}
+  .tBottom{gap:6px}
+  .tGo .btn.red{min-height:48px}.qBtn{width:48px;height:48px}
+  .row .btn{min-height:40px;font-size:15px}
+}
 @media (max-height:560px) and (orientation:landscape){
   .view{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)))}
   #vTitle{flex-direction:row;align-items:flex-end;justify-content:space-between;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -232,8 +245,8 @@ html[lang=ja] .logo .main b{font-family:var(--disp);font-weight:400}
   <h1 class="logo"><span class="en" data-t="badge"></span><span class="main" data-t="logo"></span></h1>
   <div class="tBottom">
     <div class="mc"><svg class="face" viewBox="0 0 48 48"><circle cx="24" cy="26" r="17" fill="#f2c9a5" stroke="#1d1a16" stroke-width="3"/><path d="M8 20c2-12 30-12 32 0" fill="#1d1a16"/><rect x="7" y="16" width="34" height="6" rx="3" fill="#fff" stroke="#1d1a16" stroke-width="2"/><circle cx="18" cy="27" r="2.2" fill="#1d1a16"/><circle cx="30" cy="27" r="2.2" fill="#1d1a16"/><path d="M18 34q6 5 12 0" fill="none" stroke="#1d1a16" stroke-width="2.6" stroke-linecap="round"/></svg><div class="bubble"><small data-t="bossName"></small><span data-t="lead"></span></div></div>
-    <button class="btn red" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span data-t="start"></span></button>
-    <div class="row"><button class="btn ghost" id="bHow" type="button" data-t="how"></button><button class="btn ghost" id="bMoreT" type="button" data-t="moreS"></button></div>
+    <div class="tGo"><button class="btn red" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span data-t="start"></span></button><button class="qBtn" id="bHow" type="button" aria-label="遊び方">?</button></div>
+    <div class="row"><button class="btn ghost" id="bMoreT" type="button" data-t="moreS"></button></div>
   </div>
 </main>
 
@@ -313,7 +326,7 @@ html[lang=ja] .logo .main b{font-family:var(--disp);font-weight:400}
 </script>
 <script src="sfx.js?v=2"></script>
 <script src="data.js?v=10"></script>
-<script type="module" src="game.js?v=13"></script>
+<script type="module" src="game.js?v=14"></script>
 <script src="support.js?v=7" data-ja="生ビール" data-en="a beer"></script>
 </body>
 </html>
