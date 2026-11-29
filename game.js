@@ -969,6 +969,7 @@ function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
   $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
+  $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   $('#bMoreX').setAttribute('aria-label', T.close)
   $('#drinks').dataset.key = ''
   $('#map').innerHTML = ''
@@ -1043,7 +1044,7 @@ function drawSlip(k = 1) {
 }
 async function toResult() {
   S.mode = 'resultWait'; S.result = calcResult(); S.resT = 0; S.stamped = false
-  for (const id of ['#rBtns1', '#rBtns2', '#bMore']) $(id).classList.remove('on')
+  for (const id of ['#rBtns1', '#bMore']) $(id).classList.remove('on')
   try { await document.fonts.ready } catch (e) {}
   S.mode = 'result'; drawSlip(0); show('vResult'); clearFx(); fitSlip()
 }
@@ -1061,14 +1062,9 @@ function updateReveal(dt) {
   S.resT += dt
   if (S.resT > 0.6 && S.resT < 1.0) drawSlip(clamp((S.resT - 0.6) / 0.35, 0, 1))
   if (S.resT >= 1.0 && !S.stamped) { S.stamped = true; drawSlip(1); Snd.sfx('stamp') }
-  if (S.resT > 1.3) for (const id of ['#rBtns1', '#rBtns2', '#bMore']) $(id).classList.add('on')
+  if (S.resT > 1.3) for (const id of ['#rBtns1', '#bMore']) $(id).classList.add('on')
 }
 function finishReveal() { if (S.mode === 'result' && S.resT < 1.3) { S.resT = 1.29; updateReveal(0.02) } }
-async function saveCard() {
-  Snd.sfx('tap'); finishReveal()
-  try { await document.fonts.ready } catch (e) {}
-  const a = document.createElement('a'); a.href = $('#slip').toDataURL('image/png'); a.download = `job-izakaya-${S.result.net}.png`; document.body.appendChild(a); a.click(); a.remove()
-}
 function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', S.lang === 'ja' ? `店長「${r.rank.cmt.ja}」` : `Manager: "${r.rank.cmt.en}"`) }
 function xPost() { const text = shareText(); return { text, url: D.PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(D.PUBLIC_URL)}` } }
 function openX() { if (!S.result) return; Snd.sfx('tap'); window.open(xPost().href, '_blank', 'noopener') }
@@ -1135,8 +1131,7 @@ $('#bStart').onclick = () => startRun()
 $('#bHow').onclick = () => { Snd.init(); Snd.sfx('tap'); show('vHow') }
 $('#bHowBack').onclick = () => { Snd.sfx('tap'); show('vTitle') }
 $('#bAgain').onclick = () => startRun()
-$('#bTitle').onclick = () => toTitle()
-$('#bSave').onclick = saveCard
+$('#bHome').onclick = () => toTitle()
 $('#bX').onclick = openX
 $('#bMore').onclick = openMore; $('#bMoreT').onclick = openMore; $('#bMoreX').onclick = closeMore
 $('#moreBox').addEventListener('click', e => { if (e.target === e.currentTarget) closeMore() })

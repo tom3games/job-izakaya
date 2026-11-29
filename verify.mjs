@@ -196,11 +196,10 @@ await t('音: 録音素材が読み込まれ、無音のまま（__muteOk・合�
 })
 await t('終業 → 給料明細（ハンコ・手取り・Xの本文）', async () => {
   await ev(p, () => { IZ.dbg.end(); IZ.dbg.step(200) }); await p.waitForTimeout(400); await ev(p, () => { IZ.dbg.reveal(); IZ.dbg.step(10) })
-  const r = await ev(p, () => ({ mode: IZ.S.mode, vis: !document.querySelector('#vResult').hidden, net: IZ.S.result.net, x: IZ.xPost(), btn: document.querySelector('#rBtns2').classList.contains('on') }))
+  const r = await ev(p, () => ({ mode: IZ.S.mode, vis: !document.querySelector('#vResult').hidden, net: IZ.S.result.net, x: IZ.xPost(), btn: document.querySelector('#rBtns1').classList.contains('on') }))
   expect(r.mode === 'result' && r.vis && r.btn && /x\.com\/intent\/post/.test(r.x.href) && r.x.text.includes('手取り') && r.x.text.includes('#1日だけ職場体験') && r.x.url === 'https://tom3games.github.io/job-izakaya/', JSON.stringify(r)); return { net: r.net, text: r.x.text } })
 await t('明細の絵が描けている（輝度の散らばり）', async () => { const v = await variance(p, '#slip'); expect(v > 500, v); return v })
 await t('明細に控除の行（割ったグラス・注文間違い・帰らせた客）が載る', async () => { const r = await ev(p, () => IZ.S.result.slip.ded.filter(d => d.yen > 0).map(d => d.label)); expect(r.includes('割ったグラス') && r.includes('注文間違い') && r.includes('帰らせた客'), JSON.stringify(r)); return r })
-await t('明細を保存（ダウンロード）', async () => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }), p.click('#bSave')]); expect(/job-izakaya-.*\.png/.test(dl.suggestedFilename()), dl.suggestedFilename()); return dl.suggestedFilename() })
 await t('ほかのバカゲー: 4本・交通誘導を含む', async () => { await p.click('#bMore'); const r = await ev(p, () => [...document.querySelectorAll('#moreL a')].map(a => a.href)); await p.click('#bMoreX'); expect(r.length === 4 && r.some(u => u.includes('job-traffic')) && r.some(u => u.includes('elevator-fart')), JSON.stringify(r)); return r.length })
 await t('英語に切り替え: 明細・ボタンが英語', async () => { await p.click('#bLang'); const r = await ev(p, () => ({ again: document.querySelector('#bAgain').textContent, share: IZ.xPost().text, ded: IZ.S.result.slip.ded.map(d => d.label)[0] })); await p.click('#bLang'); expect(r.again === 'Again' && /Take-home/.test(r.share) && r.ded === 'Wrong orders', JSON.stringify(r)); return r })
 await t('もう一回: 状態が初期化される', async () => { await p.click('#bAgain'); const r = await ev(p, () => ({ mode: IZ.S.mode, t: IZ.S.t, tray: IZ.S.tray.length, m: IZ.S.money, falls: IZ.S.falls })); expect(r.mode === 'play' && r.t < 1 && r.tray === 0 && r.falls === 0 && r.m.broken === 0, JSON.stringify(r)); return r })
