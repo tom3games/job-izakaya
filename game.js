@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from './vendor/jsm/utils/SkeletonUtils.js'
 import { setupLook, castShadow, addBlobShadow, surfaceTex, createFx, look } from './look.js'
-import { drawPayslip, totals } from './payslip.js'
+import { drawPayslip, totals } from './payslip.js?v=2'
 
 const D = window.IZ_DATA
 const $ = s => document.querySelector(s)
@@ -32,7 +32,7 @@ const COUNTER_X = 2.0
 
 // ---------- 状態
 const S = {
-  lang: store.get('lang') || ((navigator.language || 'ja').toLowerCase().startsWith('ja') ? 'ja' : 'en'),
+  lang: (() => { const q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2), sv = store.get('lang'); return ['ja', 'en', 'ko'].includes(q) ? q : ['ja', 'en', 'ko'].includes(sv) ? sv : (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')((navigator.language || 'ja').toLowerCase()) })(),
   mode: 'title', time: 0, rand: Math.random, dbgPause: false,
   t: 0, x: 1.2, v: 0, acc: 0, y: 0, vy: 0, dir: 1, face: Math.PI / 2, th: 0, om: 0, wheelA: 0, heat: 0, turnQ: 0, turns: 0, roll: 0,
   inF: 0, inB: 0, keyF: 0, keyB: 0, jumpQ: 0, fallT: 0, falls: 0,
@@ -44,6 +44,8 @@ const S = {
 // S.order は先頭の注文（検証・自動プレイ・チュートリアル用の互換）
 Object.defineProperty(S, 'order', { get() { return S.orders[0] || null }, set(v) { S.orders = v ? [v] : [] } })
 const TT = () => D.T[S.lang]
+const L3 = (ja, en, ko) => ({ ja, en, ko })[S.lang]
+let LM
 const R = () => S.rand()
 const pick = a => a[Math.floor(R() * a.length) % a.length]
 
@@ -461,7 +463,7 @@ function makeOrder(first) {
   out.sort((a, b) => (b.id === 'beer') - (a.id === 'beer'))
   return out
 }
-function orderHtml(list) { const T = TT(); return `${T.orderHead}…<br>` + list.map(o => `${S.lang === 'ja' ? DK[o.id].ja : DK[o.id].en} <u>×${o.n}</u>`).join('<br>') }
+function orderHtml(list) { const T = TT(); return `${T.orderHead}…<br>` + list.map(o => `${DK[o.id][S.lang]} <u>×${o.n}</u>`).join('<br>') }
 function orderCount(list) { return list.reduce((a, o) => a + o.n, 0) }
 
 // ---------- 遊びの進行
@@ -648,7 +650,7 @@ function buildCounterUI() {
   const key = S.lang + ds.length
   if (box.dataset.key !== key) {
     box.dataset.key = key
-    box.innerHTML = ds.map((d, i) => `<button class="dk" type="button" data-id="${d.id}">${glassSvg(d)}<span>${S.lang === 'ja' ? d.ja : d.en}</span><i hidden></i></button>`).join('') + `<button class="dk clr" type="button" data-id="clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>${T.clear}</span></button>`
+    box.innerHTML = ds.map((d, i) => `<button class="dk" type="button" data-id="${d.id}">${glassSvg(d)}<span>${d[S.lang]}</span><i hidden></i></button>`).join('') + `<button class="dk clr" type="button" data-id="clear"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>${T.clear}</span></button>`
   }
   const cnt = {}; for (const c of S.tray) cnt[c.id] = (cnt[c.id] || 0) + 1
   for (const b of box.querySelectorAll('.dk[data-id]')) { const i = b.querySelector('i'); if (!i) continue; const n = cnt[b.dataset.id] || 0; i.hidden = !n; i.textContent = n }
@@ -963,14 +965,15 @@ function frameCamera(dt = 1) {
 
 // ---------- 画面の切り替え
 const views = ['vTitle', 'vHow', 'vPlay', 'vResult']
-function show(id) { for (const v of views) $('#' + v).hidden = v !== id; $('#moreBox').hidden = true }
+function show(id) { for (const v of views) $('#' + v).hidden = v !== id; $('#moreBox').hidden = true; { const lb = $('#bLang'); lb.hidden = id === 'vPlay'; if (lb.hidden && LM) LM.open(false) } }   // 言語ボタンは遊び中は隠す（地球つきで幅が広がり、上の進み具合の帯に重なるため）
 function applyLang() {
   const T = TT()
   document.documentElement.lang = S.lang
   for (const el of document.querySelectorAll('[data-t]')) el.innerHTML = T[el.dataset.t]
-  $('#langTxt').textContent = S.lang === 'ja' ? 'EN' : 'JA'
-  $('#bHow').setAttribute('aria-label', S.lang === 'ja' ? '遊び方' : 'How to play')
-  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
+  LM.refresh()
+  $('#bHow').setAttribute('aria-label', L3('遊び方', 'How to play', '게임 방법'))
+  $('#bX').setAttribute('aria-label', L3('Xでポスト', 'Post on X', 'X에 올리기'))
+  if (S.lang === 'ko') document.fonts.load('900 30px "Gothic A1"', '가').catch(() => {})
   $('#bMoreX').setAttribute('aria-label', T.close)
   $('#drinks').dataset.key = ''
   $('#map').innerHTML = ''
@@ -1066,12 +1069,12 @@ function updateReveal(dt) {
   if (S.resT > 1.3) for (const id of ['#rBtns1']) $(id).classList.add('on')
 }
 function finishReveal() { if (S.mode === 'result' && S.resT < 1.3) { S.resT = 1.29; updateReveal(0.02) } }
-function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', S.lang === 'ja' ? `店長「${r.rank.cmt.ja}」` : `Manager: "${r.rank.cmt.en}"`) }
+function shareText() { const r = S.result, T = TT(); return T.share.replace('{Y}', (r.net < 0 ? '-' : '') + Math.abs(r.net).toLocaleString('en-US')).replace('{C}', L3(`店長「${r.rank.cmt.ja}」`, `Manager: "${r.rank.cmt.en}"`, `점장: “${r.rank.cmt.ko}”`)) }
 function xPost() { const text = shareText(); return { text, url: D.PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(D.PUBLIC_URL)}` } }
 function openX() { if (!S.result) return; Snd.sfx('tap'); window.open(xPost().href, '_blank', 'noopener') }
 // ほかのバカゲー
 const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-function fillMore() { const L = S.lang; $('#moreL').innerHTML = D.others.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><img src="${esc(g.url)}og.png" alt="" width="1200" height="630" decoding="async" onerror="this.style.visibility='hidden'"><b>${esc(g[L])}</b><span>${esc(L === 'ja' ? g.dj : g.de)}</span></a>`).join('') }
+function fillMore() { const L = S.lang; $('#moreL').innerHTML = D.others.map(g => `<a href="${esc(g.url)}" target="_blank" rel="noopener"><img src="${esc(g.url)}og.png" alt="" width="1200" height="630" decoding="async" onerror="this.style.visibility='hidden'"><b>${esc(g[L])}</b><span>${esc(L === 'ja' ? g.dj : L === 'ko' ? g.de_ko : g.de)}</span></a>`).join('') }
 function openMore() { Snd.init(); Snd.sfx('tap'); fillMore(); $('#moreBox').hidden = false }
 function closeMore() { if ($('#moreBox').hidden) return; $('#moreBox').hidden = true; Snd.sfx('tap') }
 
@@ -1126,6 +1129,7 @@ function syncMute() { $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.m
 function resize() { renderer.setPixelRatio(lowRes()); renderer.setSize(innerWidth, innerHeight, false); frameCamera(); fitSlip() }
 
 // ---------- 起動
+LM = LangMenu($('#bLang'), { langs: ['ja', 'en', 'ko'], get: () => S.lang, set: l => { Snd.init(); S.lang = l; store.set('lang', l); applyLang(); Snd.sfx('tap') } })
 clearObs(); applyLang(); syncMute(); resize()
 addEventListener('resize', resize)
 $('#bStart').onclick = () => startRun()
@@ -1137,7 +1141,6 @@ $('#bMoreT').onclick = openMore; $('#bMoreX').onclick = closeMore
 $('#moreBox').addEventListener('click', e => { if (e.target === e.currentTarget) closeMore() })
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMore() })
 $('#vResult').addEventListener('pointerdown', e => { if (!e.target.closest('button')) finishReveal() })
-$('#bLang').onclick = () => { Snd.init(); S.lang = S.lang === 'ja' ? 'en' : 'ja'; store.set('lang', S.lang); applyLang(); Snd.sfx('tap') }
 $('#bMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); syncMute() }
 document.addEventListener('visibilitychange', () => { S.keyF = S.keyB = S.inF = S.inB = 0 })
 show('vTitle'); Snd.setTrack('title')
