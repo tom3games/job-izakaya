@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js'
 import { clone as skClone } from './vendor/jsm/utils/SkeletonUtils.js'
 import { setupLook, castShadow, addBlobShadow, surfaceTex, createFx, look } from './look.js'
-import { drawPayslip, totals } from './payslip.js?v=2'
+import { drawPayslip, totals } from './payslip.js?v=18'
 
 const D = window.IZ_DATA
 const $ = s => document.querySelector(s)

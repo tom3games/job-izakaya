@@ -1,5 +1,5 @@
 // 支援リンクと、ポータル（ひまつぶし横丁）へ戻る文字リンク。結果画面の「もう一回」のある所に足す
-// 使い方: </body> の直前に <script src="support.js?v=1" data-ja="肉まん" data-en="a pork bun"></script>
+// 使い方: </body> の直前に <script src="support.js?v=18" data-ja="肉まん" data-en="a pork bun"></script>
 // 2026-11-11 X（旧Twitter）のアプリの中のブラウザは、画面の下に自分のバー（× と URL の帯、ポストの操作の列）を
 // ページの上に重ねて描く。safe-area も高さも教えてくれないので、X の中と分かった時だけ
 // <html class="inapp-x"> と --inapp-bot（下に逃がす高さ）を付ける。各ゲームは下に貼り付く所に var(--inapp-bot,0px) を足す。
